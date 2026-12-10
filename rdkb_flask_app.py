@@ -368,9 +368,28 @@ def get_firmware():
     firmware_version = None
     
     # Priority 1: Read from config file (most reliable)
+    # Try to find container_parameter.txt dynamically
     try:
-        param_file = '/home/jool/meta-rdk-vcpe/emu-orchestration/container_parameter.txt'
-        if os.path.exists(param_file):
+        # Try multiple possible locations
+        possible_paths = [
+            '/home/jool/meta-rdk-vcpe/emu-orchestration/container_parameter.txt',
+            '/home/ubhada957/meta-rdk-vcpe/emu-orchestration/container_parameter.txt',
+            os.path.expanduser('~/meta-rdk-vcpe/emu-orchestration/container_parameter.txt'),
+            '/opt/meta-rdk-vcpe/emu-orchestration/container_parameter.txt',
+            '/root/meta-rdk-vcpe/emu-orchestration/container_parameter.txt',
+        ]
+        
+        # Also check environment variable
+        if 'VCPE_META_RDK_PATH' in os.environ:
+            possible_paths.insert(0, os.path.join(os.environ['VCPE_META_RDK_PATH'], 'emu-orchestration', 'container_parameter.txt'))
+        
+        param_file = None
+        for path in possible_paths:
+            if os.path.exists(path):
+                param_file = path
+                break
+        
+        if param_file:
             with open(param_file, 'r') as f:
                 for line in f:
                     if 'rdkb-emu' in line and '.tar.gz' in line:
