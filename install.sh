@@ -327,6 +327,7 @@ log_success "Ownership fixed"
 
 log_info "Setting executable permissions on scripts..."
 chmod +x "$VCPE_APP_DIR/start-app.sh" 2>/dev/null || true
+chmod +x "$VCPE_APP_DIR/start-vcpe-service.sh" 2>/dev/null || true
 chmod +x "$VCPE_APP_DIR/install-service.sh" 2>/dev/null || true
 log_success "Permissions fixed"
 
