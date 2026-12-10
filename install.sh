@@ -357,7 +357,7 @@ Group=$VCPE_APP_GROUP
 WorkingDirectory=$VCPE_APP_DIR
 Environment="PATH=$VCPE_APP_DIR/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 Environment="VCPE_APP_DIR=$VCPE_APP_DIR"
-ExecStart=$VCPE_APP_DIR/venv/bin/python3 $VCPE_APP_DIR/rdkb_flask_app.py
+ExecStart=$VCPE_APP_DIR/start-vcpe-service.sh
 Restart=always
 RestartSec=10
 StandardOutput=journal
