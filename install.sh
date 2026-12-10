@@ -369,10 +369,7 @@ StartLimitBurst=5
 
 # Security settings
 NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=strict
-ProtectHome=yes
-ReadWritePaths=$VCPE_APP_DIR
+PrivateTmp=false
 
 # Resource limits
 LimitNOFILE=65536
