@@ -179,8 +179,6 @@ check_and_install_package "curl" "curl"
 
 # Build tools and venv (needed for virtual environments and some Python packages)
 case "$PKG_MANAGER" in
-# Build tools and venv (needed for virtual environments and some Python packages)
-case "$PKG_MANAGER" in
   apt)
     # For Debian/Ubuntu, explicitly install python3-venv (required for venv creation)
     # Always add it to ensure venv works
