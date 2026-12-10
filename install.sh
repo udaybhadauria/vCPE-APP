@@ -174,13 +174,26 @@ check_and_install_package() {
 
 # Core dependencies
 check_and_install_package "python3" "Python3"
-check_and_install_package "pip3" "pip3"
 check_and_install_package "git" "Git"
 check_and_install_package "curl" "curl"
 
-# Build tools (needed for some Python packages)
+# Build tools and venv (needed for virtual environments and some Python packages)
 case "$PKG_MANAGER" in
   apt)
+    # For Debian/Ubuntu systems, we need explicit venv and pip packages
+    if ! python3 -m venv --help >/dev/null 2>&1; then
+      log_warning "python3-venv not found, will install"
+      # Get Python version for specific venv package
+      PYTHON_VERSION=$(python3 --version | cut -d' ' -f2 | cut -d'.' -f1,2)
+      PACKAGES_TO_INSTALL="$PACKAGES_TO_INSTALL python${PYTHON_VERSION}-venv"
+    fi
+    
+    # Ensure pip is available
+    if ! python3 -m pip --version >/dev/null 2>&1; then
+      log_warning "pip not accessible, will install python3-pip"
+      PACKAGES_TO_INSTALL="$PACKAGES_TO_INSTALL python3-pip"
+    fi
+    
     if ! dpkg -l | grep -q "^ii.*build-essential"; then
       log_warning "build-essential not found, will install"
       PACKAGES_TO_INSTALL="$PACKAGES_TO_INSTALL build-essential python3-dev"
@@ -226,14 +239,36 @@ fi
 
 if [ ! -d "$VENV_DIR" ]; then
   log_info "Creating virtual environment at $VENV_DIR..."
-  $PYTHON_CMD -m venv "$VENV_DIR"
+  
+  # Try to create venv
+  if ! $PYTHON_CMD -m venv "$VENV_DIR" 2>/dev/null; then
+    log_error "Failed to create virtual environment"
+    
+    # Try alternative: use --without-pip and get-pip
+    log_warning "Trying alternative method: venv without pip..."
+    if $PYTHON_CMD -m venv "$VENV_DIR" --without-pip; then
+      log_info "Using get-pip.py to bootstrap pip..."
+      curl -s https://bootstrap.pypa.io/get-pip.py | "$VENV_DIR/bin/python3" || {
+        log_error "Failed to bootstrap pip. Try running: apt install python3-venv python3-pip"
+        return 1
+      }
+    else
+      log_error "Cannot create virtual environment. On Ubuntu 24.04, run:"
+      log_error "  sudo apt install python3-venv python3-pip"
+      return 1
+    fi
+  fi
+  
   log_success "Virtual environment created"
 fi
 
 # Upgrade pip in venv
 log_info "Upgrading pip..."
-"$VENV_DIR/bin/pip" install --upgrade pip setuptools wheel >/dev/null 2>&1
-log_success "pip upgraded"
+if "$VENV_DIR/bin/pip" install --upgrade pip setuptools wheel >/dev/null 2>&1; then
+  log_success "pip upgraded"
+else
+  log_warning "Could not upgrade pip, but continuing with installation..."
+fi
 
 echo ""
 
