@@ -179,14 +179,15 @@ check_and_install_package "curl" "curl"
 
 # Build tools and venv (needed for virtual environments and some Python packages)
 case "$PKG_MANAGER" in
+# Build tools and venv (needed for virtual environments and some Python packages)
+case "$PKG_MANAGER" in
   apt)
-    # For Debian/Ubuntu systems, we need explicit venv and pip packages
-    if ! python3 -m venv --help >/dev/null 2>&1; then
-      log_warning "python3-venv not found, will install"
-      # Get Python version for specific venv package
-      PYTHON_VERSION=$(python3 --version | cut -d' ' -f2 | cut -d'.' -f1,2)
-      PACKAGES_TO_INSTALL="$PACKAGES_TO_INSTALL python${PYTHON_VERSION}-venv"
-    fi
+    # For Debian/Ubuntu, explicitly install python3-venv (required for venv creation)
+    # Always add it to ensure venv works
+    log_info "Adding python3-venv to installation (required for virtual environments)"
+    PYTHON_VERSION=$(python3 --version | cut -d' ' -f2 | cut -d'.' -f1,2)
+    VENV_PACKAGE="python${PYTHON_VERSION}-venv"
+    PACKAGES_TO_INSTALL="$PACKAGES_TO_INSTALL $VENV_PACKAGE"
     
     # Ensure pip is available
     if ! python3 -m pip --version >/dev/null 2>&1; then
@@ -248,14 +249,14 @@ if [ ! -d "$VENV_DIR" ]; then
     log_warning "Trying alternative method: venv without pip..."
     if $PYTHON_CMD -m venv "$VENV_DIR" --without-pip; then
       log_info "Using get-pip.py to bootstrap pip..."
-      curl -s https://bootstrap.pypa.io/get-pip.py | "$VENV_DIR/bin/python3" || {
+      if ! curl -s https://bootstrap.pypa.io/get-pip.py | "$VENV_DIR/bin/python3"; then
         log_error "Failed to bootstrap pip. Try running: apt install python3-venv python3-pip"
-        return 1
-      }
+        exit 1
+      fi
     else
       log_error "Cannot create virtual environment. On Ubuntu 24.04, run:"
       log_error "  sudo apt install python3-venv python3-pip"
-      return 1
+      exit 1
     fi
   fi
   
