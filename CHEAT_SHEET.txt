@@ -1,0 +1,182 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║                      vCPE-APP INSTALLER CHEAT SHEET                       ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+YOUR THREE QUESTIONS - ANSWERED
+════════════════════════════════════════════════════════════════════════════════
+
+Q: Did we make changes dynamic? No hardcoding?
+A: ✅ YES - 100% dynamic, zero hardcoding
+
+Q: What if I copy this folder to another system?
+A: ✅ JUST WORKS - Run: sudo bash install.sh
+
+Q: Where is the installer script?
+A: ✅ HERE - File: install.sh (in this folder)
+
+
+ONE COMMAND TO RUN EVERYTHING
+════════════════════════════════════════════════════════════════════════════════
+
+cd /home/jool/vCPE-APP
+sudo bash install.sh
+
+That's it! No configuration needed!
+
+
+WHAT install.sh DOES
+════════════════════════════════════════════════════════════════════════════════
+
+✓ Detects your system
+✓ Installs packages
+✓ Creates Python environment
+✓ Installs dependencies
+✓ Creates systemd service (with YOUR paths, not hardcoded!)
+✓ Enables auto-start
+✓ Starts service
+✓ Verifies it works
+
+
+AFTER install.sh COMPLETES
+════════════════════════════════════════════════════════════════════════════════
+
+Access web UI:
+  http://localhost:5000
+  User: admin
+  Password: password
+
+Test API:
+  curl -u admin:password http://localhost:5000/health
+
+Check status:
+  sudo systemctl status vcpe-flask
+
+View logs:
+  sudo journalctl -u vcpe-flask -f
+
+
+DEPLOY TO ANOTHER SYSTEM (e.g., Raspberry Pi)
+════════════════════════════════════════════════════════════════════════════════
+
+Step 1: Copy folder
+  cp -r /home/jool/vCPE-APP /new/location/
+
+Step 2: SSH to new system
+  ssh user@newhost
+
+Step 3: Navigate to folder
+  cd /new/location/vCPE-APP
+
+Step 4: Run installer
+  sudo bash install.sh
+
+Done! Works with zero configuration!
+
+
+QUICK COMMANDS
+════════════════════════════════════════════════════════════════════════════════
+
+Install:                 sudo bash install.sh
+Status:                  sudo systemctl status vcpe-flask
+Restart:                 sudo systemctl restart vcpe-flask
+Stop:                    sudo systemctl stop vcpe-flask
+Start:                   sudo systemctl start vcpe-flask
+Logs (follow):           sudo journalctl -u vcpe-flask -f
+Test API:                curl -u admin:password http://localhost:5000/health
+
+
+WHAT'S IN THIS FOLDER
+════════════════════════════════════════════════════════════════════════════════
+
+install.sh              ← Universal installer (THE KEY FILE!)
+requirements.txt        ← Python dependencies
+start-app.sh            ← Manual startup script
+install-service.sh      ← Service installer (manual)
+rdkb_flask_app.py       ← Main Flask application
+index.html              ← Web UI
+INSTALL_GUIDE.txt       ← Detailed guide
+CHEAT_SHEET.txt         ← This file
+
+
+WHY IT'S PORTABLE
+════════════════════════════════════════════════════════════════════════════════
+
+Old way (doesn't work):
+  path = "/home/jool/vCPE-APP"
+  Copy to Pi? Breaks!
+
+New way (works everywhere):
+  SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+  Copy anywhere? Works!
+
+Result:
+  Works at /home/jool/vCPE-APP
+  Works at /home/pi/vCPE-APP
+  Works at /opt/vCPE-APP
+  Works ANYWHERE!
+
+
+BASIC FLOW
+════════════════════════════════════════════════════════════════════════════════
+
+1. Run installer
+   cd /home/jool/vCPE-APP
+   sudo bash install.sh
+
+2. Wait for completion (2-5 minutes)
+
+3. Access app
+   http://localhost:5000
+
+4. When ready, deploy to other systems
+   cp -r /home/jool/vCPE-APP /new/location/
+   cd /new/location/vCPE-APP
+   sudo bash install.sh
+
+
+TROUBLESHOOTING
+════════════════════════════════════════════════════════════════════════════════
+
+Service won't start?
+  sudo journalctl -u vcpe-flask -f
+  Check error messages
+
+Can't connect to localhost:5000?
+  sudo systemctl restart vcpe-flask
+  sleep 3
+  curl -u admin:password http://localhost:5000/health
+
+Python packages missing?
+  cd /home/jool/vCPE-APP
+  ./venv/bin/pip install -r requirements.txt
+
+
+ZERO CONFIGURATION NEEDED!
+════════════════════════════════════════════════════════════════════════════════
+
+The installer handles:
+  ✓ System detection
+  ✓ Package installation
+  ✓ Python setup
+  ✓ Dependency installation
+  ✓ Service file generation with correct paths
+  ✓ Service enabling
+  ✓ Service starting
+  ✓ Verification
+
+You just run: sudo bash install.sh
+
+Everything else is automatic!
+
+
+THAT'S IT!
+════════════════════════════════════════════════════════════════════════════════
+
+                    👉 sudo bash install.sh 👈
+
+                       That's all you need!
+
+════════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vCPE Container Manager - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 30px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.healthy {
+            background: #4CAF50;
+        }
+
+        .status-dot.unhealthy {
+            background: #f44336;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            font-size: 24px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        .btn-info {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #0b7dda;
+        }
+
+        .container-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .container-item {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container-info {
+            flex: 1;
+        }
+
+        .container-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .container-status {
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-badge.running {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.stopped {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .container-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .container-actions .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .info-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .info-value {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #333;
+            word-break: break-all;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .info-value pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            background: transparent;
+            padding: 0;
+            border: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .command-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 30px;
+            font-size: 12px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .success-message {
+            color: #4CAF50;
+        }
+
+        .error-message {
+            color: #f44336;
+        }
+
+        .main-tabs {
+            display: flex;
+            gap: 0;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .main-tab-btn {
+            flex: 1;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .main-tab-btn:hover {
+            background: rgba(102, 126, 234, 0.05);
+            color: #667eea;
+        }
+
+        .main-tab-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-bottom: 3px solid transparent;
+        }
+
+        .main-tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .main-tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .tab-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-tabs {
+                flex-wrap: wrap;
+            }
+
+            .main-tab-btn {
+                flex: 1 1 calc(50% - 5px);
+            }
+        }
+
+        .container-panels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .container-panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 2px solid #667eea;
+            max-height: 600px;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .panel-close-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .panel-close-btn:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f9f9f9;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .panel-content.loading {
+            color: #999;
+        }
+
+        .panel-footer {
+            background: white;
+            padding: 10px 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .panel-footer input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .panel-footer button {
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .panel-footer button:hover {
+            background: #764ba2;
+        }
+
+        .panel-container-select {
+            padding: 10px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: Arial, sans-serif;
+        }
+
+        .open-panels-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .container-selector-group {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .container-selector-group h3 {
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .selector-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .selector-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .selector-row select {
+            flex: 1;
+            min-width: 250px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .selector-row button {
+            padding: 10px 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .selector-row button:hover {
+            background: #45a049;
+        }
+
+        .selector-row button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 1024px) {
+            .container-panels-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>
+                <span class="logo">🐳</span>
+                <div>
+                    <div>vCPE Container Manager</div>
+                    <div class="subtitle">Remote Docker Container Management Dashboard</div>
+                </div>
+            </h1>
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-dot healthy" id="healthDot"></div>
+                    <span>API Status: <span id="apiStatus">Checking...</span></span>
+                </div>
+                <div class="status-item">
+                    <span>Containers: <span id="containerCount">--</span></span>
+                </div>
+                <div class="status-item">
+                    <span>Running: <span id="runningCount">--</span></span>
+                </div>
+                <div class="status-item">
+                    <span>🔧 Firmware: <span id="firmwareVersion">Loading...</span></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Tabs -->
+        <div class="main-tabs">
+            <button class="main-tab-btn active" onclick="switchMainTab('container-mgmt')">🐳 Container Management</button>
+            <button class="main-tab-btn" onclick="switchMainTab('container-panel')">🖥️ Container Panel</button>
+            <button class="main-tab-btn" onclick="switchMainTab('webpa-query')">📡 WebPA Queries</button>
+            <button class="main-tab-btn" onclick="switchMainTab('container-logs')">📋 Container Logs</button>
+            <button class="main-tab-btn" onclick="switchMainTab('api-endpoints')">📚 API Endpoints</button>
+        </div>
+
+        <!-- Tab Contents -->
+
+        <!-- 1. Container Management Tab -->
+        <div id="container-mgmt" class="main-tab-content active">
+            <div class="tab-container">
+                <div class="card">
+                    <h2><span class="card-icon">🐳</span> Container Management</h2>
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchTab('list')">List</button>
+                        <button class="tab-btn" onclick="switchTab('action')">Actions</button>
+                        <button class="tab-btn" onclick="switchTab('command')">Execute Command</button>
+                    </div>
+
+                    <!-- List Tab -->
+                    <div id="list" class="tab-content active">
+                        <div class="container-list" id="containerList">
+                            <p style="color: #666;">Loading containers...</p>
+                        </div>
+                        <button class="btn btn-info" onclick="listContainers()" style="margin-top: 15px;">Refresh</button>
+                    </div>
+
+                    <!-- Action Tab -->
+                    <div id="action" class="tab-content">
+                        <div class="input-group">
+                            <input type="text" id="containerName" placeholder="Container name (e.g., rdkb-emu)">
+                            <select id="actionType">
+                                <option value="start">Start</option>
+                                <option value="stop">Stop</option>
+                                <option value="restart">Restart</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-success" onclick="performAction()">Execute Action</button>
+                        <div id="actionAlert" class="alert"></div>
+                    </div>
+
+                    <!-- Execute Command Tab -->
+                    <div id="command" class="tab-content">
+                        <div class="input-group">
+                            <label for="cmdContainerSelect" style="display: block; margin-bottom: 8px; font-weight: 600; color: #333;">Select Container:</label>
+                            <select id="cmdContainerSelect" class="command-input" style="padding: 10px; font-size: 14px; border-radius: 5px; border: 2px solid #ddd; cursor: pointer;">
+                                <option value="">-- Choose a container --</option>
+                                <option value="rdkb-emu">rdkb-emu (CPE)</option>
+                                <option value="lan-client-1">lan-client-1 (LAN Client 1)</option>
+                                <option value="lan-client-2">lan-client-2 (LAN Client 2)</option>
+                                <option value="emu-webui">emu-webui (Web UI)</option>
+                                <option value="RATS-Server">RATS-Server (RATS Server)</option>
+                                <option value="webpa-server-wan">webpa-server-wan (WebPA Server)</option>
+                                <option value="webcfg-server-wan">webcfg-server-wan (WebCfg Server)</option>
+                                <option value="telemetry-server-wan">telemetry-server-wan (Telemetry Server)</option>
+                                <option value="isp-sim">isp-sim (ISP Simulator)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="commandText" style="display: block; margin-bottom: 8px; font-weight: 600; color: #333;">Command to Execute:</label>
+                            <textarea class="command-input" id="commandText" placeholder="Enter command (e.g., ip addr show brlan0, ifconfig, ps aux)" rows="4"></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="executeCommand()">Execute</button>
+                        <div id="commandAlert" class="alert"></div>
+                        <div class="info-section">
+                            <div class="info-label">Command Output:</div>
+                            <div class="info-value"><pre id="commandOutput">Output will appear here...</pre></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Container Panel Tab -->
+        <div id="container-panel" class="main-tab-content">
+            <div class="tab-container">
+                <div class="card">
+                    <h2><span class="card-icon">🖥️</span> Container Panel Access</h2>
+                    
+                    <div class="open-panels-info">
+                        <strong>📌 Info:</strong> Open up to 3 containers to view their status and execute commands directly. 
+                        Each panel displays container info and allows you to run shell commands.
+                    </div>
+
+                    <div class="container-selector-group">
+                        <h3>Add Containers to Panel</h3>
+                        <div class="selector-row">
+                            <select id="containerSelect1" class="panel-container-select">
+                                <option value="">-- Select Container 1 --</option>
+                            </select>
+                            <button class="btn btn-success" onclick="openContainerPanel(1)">Open Panel 1</button>
+                        </div>
+                        <div class="selector-row">
+                            <select id="containerSelect2" class="panel-container-select">
+                                <option value="">-- Select Container 2 --</option>
+                            </select>
+                            <button class="btn btn-success" onclick="openContainerPanel(2)">Open Panel 2</button>
+                        </div>
+                        <div class="selector-row">
+                            <select id="containerSelect3" class="panel-container-select">
+                                <option value="">-- Select Container 3 --</option>
+                            </select>
+                            <button class="btn btn-success" onclick="openContainerPanel(3)">Open Panel 3</button>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 20px; margin-bottom: 15px; color: #333;">Open Panels</h3>
+                    <div class="container-panels-grid" id="containerPanelsGrid">
+                        <!-- Panels will be added here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. WebPA Queries Tab -->
+        <div id="webpa-query" class="main-tab-content">
+            <div class="tab-container">
+                <div class="card">
+                    <h2><span class="card-icon">📡</span> WebPA Queries</h2>
+                    <div class="input-group">
+                        <select id="webpaOperation" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; flex: 0 0 120px;">
+                            <option value="get">GET</option>
+                            <option value="set">SET</option>
+                            <option value="devices">DEVICES</option>
+                        </select>
+                        <input type="text" id="webpaParameter" placeholder="Enter parameter (e.g., Device.DeviceInfo.SerialNumber)" value="">
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="webpaValue" placeholder="Value (for SET operation)" value="" style="display:none;">
+                        <input type="text" id="webpaDeviceId" placeholder="Device ID (optional)" value="023e6abbe001" style="flex: 0 0 200px;">
+                    </div>
+                    <button class="btn btn-info" onclick="executeWebpaQuery()">Execute</button>
+                    <button class="btn btn-warning" onclick="clearWebpaOutput()" style="margin-left: 10px;">Clear</button>
+                    <div id="webpaAlert" class="alert"></div>
+                    <div class="info-section">
+                        <div class="info-label">WebPA Output:</div>
+                        <div class="info-value"><pre id="webpaOutput">Output will appear here...</pre></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Container Logs Tab -->
+        <div id="container-logs" class="main-tab-content">
+            <div class="tab-container">
+                <div class="card">
+                    <h2><span class="card-icon">📋</span> Container Logs</h2>
+                    <div class="input-group">
+                        <input type="text" id="logContainerName" placeholder="Container name" value="rdkb-emu">
+                        <input type="number" id="logLines" placeholder="Lines" value="50" min="1" max="1000">
+                    </div>
+                    <button class="btn btn-info" onclick="getContainerLogs()">Get Logs</button>
+                    <div class="info-section">
+                        <div class="info-value" style="max-height: 400px; overflow-y: auto;"><pre id="logsOutput">Logs will appear here...</pre></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. API Endpoints Tab -->
+        <div id="api-endpoints" class="main-tab-content">
+            <div class="tab-container">
+                <div class="card">
+                    <h2><span class="card-icon">📚</span> API Endpoints Documentation</h2>
+                    <div class="info-value" style="max-height: 500px; overflow-y: auto;">
+                        <strong>🔧 Health & Info:</strong><br>
+                        GET  /health                    - Service health check<br>
+                        GET  /info                      - API documentation<br><br>
+                        
+                        <strong>🐳 Container Management:</strong><br>
+                        GET  /containers/list           - List all containers<br>
+                        GET  /containers/running        - List running containers<br>
+                        GET  /containers/&lt;name&gt;/status - Container status<br>
+                        POST /containers/&lt;name&gt;/start  - Start container<br>
+                        POST /containers/&lt;name&gt;/stop   - Stop container<br>
+                        POST /containers/&lt;name&gt;/restart- Restart container<br>
+                        GET  /containers/&lt;name&gt;/logs   - Get container logs<br>
+                        POST /containers/&lt;name&gt;/exec   - Execute command in container<br><br>
+                        
+                        <strong>📡 WebPA Operations:</strong><br>
+                        GET  /webpa/devices             - List connected WebPA devices<br>
+                        POST /webpa/get                 - Get WebPA parameter value<br>
+                        POST /webpa/set                 - Set WebPA parameter value<br>
+                        GET  /webpa/config              - WebPA configuration info<br><br>
+                        
+                        <strong>🔌 RDKB Specific:</strong><br>
+                        GET  /rdkb/brlan0               - Get CPE LAN IP address<br>
+                        GET  /rdkb/status               - Overall RDKB status<br>
+                        GET  /rdkb/firmware             - Get current vCPE firmware version<br><br>
+
+                        <strong>📖 Usage Examples:</strong><br>
+                        <code>curl -u admin:password http://10.26.52.224:5000/containers/rdkb-emu/exec -d '{"command":"ifconfig erouter0"}'</code><br>
+                        <code>curl -u admin:password http://10.26.52.224:5000/webpa/get -d '{"parameter":"Device.DeviceInfo.SerialNumber"}'</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>vCPE Container Manager Dashboard | Powered by Flask & JavaScript</p>
+        </footer>
+    </div>
+
+    <script>
+        // Configuration - Use defaults or read from browser session storage
+        let apiBaseUrl = sessionStorage.getItem('apiUrl') || `http://${window.location.hostname}:5000`;
+        let apiUsername = sessionStorage.getItem('username') || 'admin';
+        let apiPassword = sessionStorage.getItem('password') || 'password';
+
+        const API_BASE = () => apiBaseUrl;
+        const USERNAME = () => apiUsername;
+        const PASSWORD = () => apiPassword;
+
+        // Auto-detect API URL based on current location
+        function initializeApiUrl() {
+            // Auto-detect API URL based on current location
+            if (window.location.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                apiBaseUrl = `http://${window.location.hostname}:5000`;
+            } else {
+                apiBaseUrl = `http://${window.location.hostname}:5000`;
+            }
+            
+            // Save to session storage
+            sessionStorage.setItem('apiUrl', apiBaseUrl);
+            sessionStorage.setItem('username', apiUsername);
+            sessionStorage.setItem('password', apiPassword);
+            
+            console.log('API Base URL:', apiBaseUrl);
+        }
+
+        // Helper function to make API calls
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            const auth = btoa(USERNAME() + ':' + PASSWORD());
+            const options = {
+                method: method,
+                headers: {
+                    'Authorization': 'Basic ' + auth,
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            try {
+                const response = await fetch(API_BASE() + endpoint, options);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return await response.json();
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        // Test Connection
+        async function testConnection() {
+            try {
+                // Update status indicators
+                const healthDot = document.getElementById('healthDot');
+                const apiStatus = document.getElementById('apiStatus');
+                
+                if (healthDot) healthDot.className = 'status-dot healthy';
+                if (apiStatus) apiStatus.textContent = 'Healthy';
+                
+                const response = await fetch(API_BASE() + '/health');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (healthDot) healthDot.className = 'status-dot healthy';
+                    if (apiStatus) apiStatus.textContent = 'Healthy';
+                    
+                    console.log('API Connection successful');
+                    
+                    // Load data
+                    setTimeout(() => {
+                        try {
+                            listContainers();
+                            getRdkbStatus();
+                            getFirmwareVersion();
+                        } catch (e) {
+                            console.error('Error loading data:', e);
+                        }
+                    }, 500);
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                console.error('Connection error:', error);
+                const healthDot = document.getElementById('healthDot');
+                const apiStatus = document.getElementById('apiStatus');
+                
+                if (healthDot) healthDot.className = 'status-dot unhealthy';
+                if (apiStatus) apiStatus.textContent = 'Offline';
+                
+                console.warn('API Offline. Error:', error.message);
+            }
+        }
+
+        // List Containers
+        async function listContainers() {
+            try {
+                const container = document.getElementById('containerList');
+                if (!container) return; // Element doesn't exist yet, skip
+                
+                container.innerHTML = '<div style="color: #666;"><span class="loading"></span> Loading...</div>';
+
+                const data = await apiCall('/containers/list');
+                const containers = data.containers.split('\n').filter(line => line.trim());
+                
+                if (containers.length <= 1) {
+                    container.innerHTML = '<p style="color: #666;">No containers found</p>';
+                    const countEl = document.getElementById('containerCount');
+                    const runEl = document.getElementById('runningCount');
+                    if (countEl) countEl.textContent = '0';
+                    if (runEl) runEl.textContent = '0';
+                    return;
+                }
+
+                let html = '';
+                let runningCount = 0;
+
+                containers.forEach((line, index) => {
+                    if (index === 0) return; // Skip header
+                    
+                    const parts = line.split(/\s+/);
+                    if (parts.length < 3) return;
+
+                    const name = parts[1];
+                    const status = line.includes('Up') ? 'running' : 'stopped';
+                    if (status === 'running') runningCount++;
+
+                    html += `
+                        <div class="container-item">
+                            <div class="container-info">
+                                <div class="container-name">${name}</div>
+                                <div class="container-status">
+                                    Status: <span class="status-badge ${status}">${status.toUpperCase()}</span>
+                                </div>
+                            </div>
+                            <div class="container-actions">
+                                <button class="btn btn-success" onclick="containerAction('${name}', 'start')">Start</button>
+                                <button class="btn btn-danger" onclick="containerAction('${name}', 'stop')">Stop</button>
+                                <button class="btn btn-info" onclick="containerAction('${name}', 'restart')">Restart</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+                const countEl = document.getElementById('containerCount');
+                const runEl = document.getElementById('runningCount');
+                if (countEl) countEl.textContent = containers.length - 1;
+                if (runEl) runEl.textContent = runningCount;
+            } catch (error) {
+                console.error('listContainers error:', error);
+                const container = document.getElementById('containerList');
+                if (container) {
+                    container.innerHTML = '<p style="color: #f44336;">Error: ' + error.message + '</p>';
+                }
+            }
+        }
+
+        // Container Action
+        async function containerAction(name, action) {
+            try {
+                const result = await apiCall(`/containers/${name}/${action}`, 'POST');
+                showAlert('actionAlert', `✓ ${action.toUpperCase()} command sent to ${name}`, 'success');
+                setTimeout(listContainers, 500);
+            } catch (error) {
+                showAlert('actionAlert', `✗ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Perform Action
+        async function performAction() {
+            try {
+                const nameInput = document.getElementById('containerName');
+                const actionInput = document.getElementById('actionType');
+
+                if (!nameInput || !actionInput) {
+                    console.error('Required action elements missing');
+                    return;
+                }
+
+                const name = nameInput.value;
+                const action = actionInput.value;
+
+                if (!name) {
+                    showAlert('actionAlert', '⚠ Please enter container name', 'error');
+                    return;
+                }
+
+                await containerAction(name, action);
+            } catch (error) {
+                console.error('performAction error:', error);
+            }
+        }
+
+        // Get RDKB Status
+        // WebPA Query Functions
+        async function executeWebpaQuery() {
+            try {
+                const operation = document.getElementById('webpaOperation');
+                const parameter = document.getElementById('webpaParameter');
+                const value = document.getElementById('webpaValue');
+                const deviceId = document.getElementById('webpaDeviceId');
+                const output = document.getElementById('webpaOutput');
+                
+                if (!operation || !parameter || !output) {
+                    console.error('Required WebPA elements missing');
+                    return;
+                }
+
+                const operationValue = operation.value;
+                const parameterValue = parameter.value;
+                const valueValue = value ? value.value : '';
+                const deviceIdValue = deviceId ? deviceId.value : '023e6abbe001';
+
+                if (!parameterValue && operationValue !== 'devices') {
+                    showAlert('webpaAlert', '⚠️ Please enter a parameter', 'error');
+                    return;
+                }
+
+                output.textContent = 'Executing...';
+
+                try {
+                    let endpoint = '';
+                    let payload = {};
+
+                    if (operationValue === 'get') {
+                        endpoint = '/webpa/get';
+                        payload = { parameter: parameterValue, device_id: deviceIdValue };
+                    } else if (operationValue === 'set') {
+                        if (!valueValue) {
+                            showAlert('webpaAlert', '⚠️ Please enter a value for SET operation', 'error');
+                            return;
+                        }
+                        endpoint = '/webpa/set';
+                        payload = { parameter: parameterValue, value: valueValue, device_id: deviceIdValue };
+                    } else if (operationValue === 'devices') {
+                        endpoint = '/webpa/devices';
+                        payload = {};
+                    }
+
+                    const response = await apiCall(endpoint, 'POST', payload);
+                    
+                    if (response.success) {
+                        output.textContent = JSON.stringify(response.response || response.devices, null, 2);
+                        showAlert('webpaAlert', '✅ Query executed successfully', 'success');
+                    } else {
+                        output.textContent = `Error: ${response.error}\n\n${response.raw_output || response.output || ''}`;
+                        showAlert('webpaAlert', '❌ Query failed', 'error');
+                    }
+                } catch (error) {
+                    output.textContent = 'Error: ' + error.message;
+                    showAlert('webpaAlert', '❌ ' + error.message, 'error');
+                }
+            } catch (error) {
+                console.error('executeWebpaQuery error:', error);
+            }
+        }
+
+        function clearWebpaOutput() {
+            const output = document.getElementById('webpaOutput');
+            const alert = document.getElementById('webpaAlert');
+            if (output) output.textContent = 'Output will appear here...';
+            if (alert) alert.classList.remove('show', 'success', 'error');
+        }
+
+        // Show/hide value input based on operation
+        document.addEventListener('DOMContentLoaded', function() {
+            const operationSelect = document.getElementById('webpaOperation');
+            const valueInput = document.getElementById('webpaValue');
+            
+            if (operationSelect) {
+                operationSelect.addEventListener('change', function() {
+                    if (this.value === 'set') {
+                        valueInput.style.display = 'block';
+                    } else {
+                        valueInput.style.display = 'none';
+                    }
+                });
+            }
+        });
+
+        async function getRdkbStatus() {
+            const brlan0Div = document.getElementById('webpaOutput');
+            try {
+                const auth = btoa(USERNAME() + ':' + PASSWORD());
+                const response = await fetch(API_BASE() + '/rdkb/brlan0', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Basic ' + auth,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    if (data.error) {
+                        brlan0Div.textContent = `Error: ${data.error}`;
+                    } else {
+                        brlan0Div.textContent = 'Error: ' + response.status + ' ' + response.statusText;
+                    }
+                } else {
+                    brlan0Div.textContent = data.info || 'No data available';
+                }
+            } catch (error) {
+                brlan0Div.textContent = 'Connection Error: ' + error.message;
+            }
+        }
+
+        async function getFirmwareVersion() {
+            const firmwareDiv = document.getElementById('firmwareVersion');
+            try {
+                const auth = btoa(USERNAME() + ':' + PASSWORD());
+                const response = await fetch(API_BASE() + '/rdkb/firmware', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Basic ' + auth,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                console.log('Firmware response:', data);
+                
+                if (!response.ok) {
+                    if (data.error) {
+                        if (firmwareDiv) firmwareDiv.textContent = `Error: ${data.error}`;
+                    } else {
+                        if (firmwareDiv) firmwareDiv.textContent = 'Error';
+                    }
+                } else {
+                    if (firmwareDiv) {
+                        const version = data.firmware_version || 'Unknown';
+                        const truncated = version.length > 40 ? version.substring(0, 37) + '...' : version;
+                        firmwareDiv.textContent = truncated;
+                        firmwareDiv.title = version;
+                        console.log('Firmware set to:', truncated, 'Full:', version);
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching firmware:', error);
+                if (firmwareDiv) firmwareDiv.textContent = 'N/A';
+            }
+        }
+
+        // Execute Command
+        async function executeCommand() {
+            try {
+                const containerSelect = document.getElementById('cmdContainerSelect');
+                const commandTextarea = document.getElementById('commandText');
+                const outputDiv = document.getElementById('commandOutput');
+                
+                if (!containerSelect) {
+                    console.error('Element not found: cmdContainerSelect');
+                    alert('Error: Container select element not found. Please reload the page.');
+                    return;
+                }
+                
+                if (!commandTextarea) {
+                    console.error('Element not found: commandText');
+                    alert('Error: Command text element not found. Please reload the page.');
+                    return;
+                }
+                
+                if (!outputDiv) {
+                    console.error('Element not found: commandOutput');
+                    alert('Error: Output element not found. Please reload the page.');
+                    return;
+                }
+                
+                const container = containerSelect.value;
+                const command = commandTextarea.value;
+                const output = outputDiv;
+
+                if (!container) {
+                    showAlert('commandAlert', '⚠ Please select a container', 'error');
+                    return;
+                }
+
+                if (!command) {
+                    showAlert('commandAlert', '⚠ Please enter a command', 'error');
+                    return;
+                }
+
+                output.textContent = 'Executing...';
+
+                try {
+                    const data = await apiCall(`/containers/${container}/exec`, 'POST', { command: command });
+                    output.textContent = data.output || data.error || 'No output';
+                    showAlert('commandAlert', '✅ Command executed successfully', 'success');
+                } catch (error) {
+                    output.textContent = 'Error: ' + error.message;
+                    showAlert('commandAlert', '❌ Error: ' + error.message, 'error');
+                }
+            } catch (error) {
+                console.error('executeCommand error:', error);
+                alert('Fatal error: ' + error.message);
+            }
+        }
+
+        // Get Container Logs
+        async function getContainerLogs() {
+            try {
+                const nameInput = document.getElementById('logContainerName');
+                const linesInput = document.getElementById('logLines');
+                const output = document.getElementById('logsOutput');
+
+                if (!nameInput || !linesInput || !output) {
+                    console.error('Required log elements missing');
+                    return;
+                }
+
+                const name = nameInput.value;
+                const lines = linesInput.value;
+
+                if (!name) {
+                    showAlert('actionAlert', '⚠ Please enter container name', 'error');
+                    return;
+                }
+
+                output.innerHTML = '<span class="loading"></span> Loading logs...';
+
+                try {
+                    const data = await apiCall(`/containers/${name}/logs?lines=${lines}`);
+                    output.textContent = data.logs || 'No logs available';
+                } catch (error) {
+                    output.innerHTML = '<span style="color: #f44336;">Error: ' + error.message + '</span>';
+                }
+            } catch (error) {
+                console.error('getContainerLogs error:', error);
+            }
+        }
+
+        // Container Panel Functions
+        let openPanels = {};
+
+        async function populateContainerSelects() {
+            try {
+                const data = await apiCall('/containers/list');
+                const containers = data.containers.split('\n').filter((line, index) => {
+                    return index > 0 && line.trim();
+                }).map(line => {
+                    const parts = line.split(/\s+/);
+                    return parts[1];
+                });
+
+                for (let i = 1; i <= 3; i++) {
+                    const select = document.getElementById(`containerSelect${i}`);
+                    if (select) {
+                        const currentValue = select.value;
+                        select.innerHTML = '<option value="">-- Select Container ' + i + ' --</option>';
+                        containers.forEach(container => {
+                            const option = document.createElement('option');
+                            option.value = container;
+                            option.textContent = container;
+                            select.appendChild(option);
+                        });
+                        if (currentValue) select.value = currentValue;
+                    }
+                }
+            } catch (error) {
+                console.error('Error populating selects:', error);
+            }
+        }
+
+        async function openContainerPanel(panelNumber) {
+            const selectId = `containerSelect${panelNumber}`;
+            const selectElement = document.getElementById(selectId);
+            
+            if (!selectElement) {
+                console.error(`Select element not found: ${selectId}`);
+                return;
+            }
+
+            const containerName = selectElement.value;
+            if (!containerName) {
+                alert(`Please select a container for panel ${panelNumber}`);
+                return;
+            }
+
+            openPanels[panelNumber] = containerName;
+            await renderContainerPanels();
+            await loadContainerInfo(panelNumber);
+        }
+
+        async function closeContainerPanel(panelNumber) {
+            delete openPanels[panelNumber];
+            await renderContainerPanels();
+        }
+
+        async function renderContainerPanels() {
+            const grid = document.getElementById('containerPanelsGrid');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= 3; i++) {
+                if (openPanels[i]) {
+                    const container = openPanels[i];
+                    const panelId = `panel-${i}`;
+                    
+                    const panelDiv = document.createElement('div');
+                    panelDiv.className = 'container-panel';
+                    panelDiv.innerHTML = `
+                        <div class="panel-header">
+                            <span>🖥️ ${container}</span>
+                            <button class="panel-close-btn" onclick="closeContainerPanel(${i})">✕ Close</button>
+                        </div>
+                        <div class="panel-content loading" id="${panelId}">
+                            <span class="loading"></span> Loading ${container} info...
+                        </div>
+                        <div class="panel-footer">
+                            <input type="text" id="cmd-${i}" placeholder="Enter shell command..." />
+                            <button onclick="executeCommandInPanel(${i})">Execute</button>
+                        </div>
+                    `;
+                    grid.appendChild(panelDiv);
+                }
+            }
+        }
+
+        async function loadContainerInfo(panelNumber) {
+            const container = openPanels[panelNumber];
+            if (!container) return;
+
+            const panelId = `panel-${panelNumber}`;
+            const panel = document.getElementById(panelId);
+            if (!panel) return;
+
+            try {
+                panel.classList.add('loading');
+                panel.textContent = 'Loading...';
+
+                const result = await apiCall(`/containers/${container}/exec`, 'POST', {
+                    command: 'uname -a && echo "---" && ps aux | head -5 && echo "---" && df -h | head -3'
+                });
+
+                panel.classList.remove('loading');
+                panel.textContent = result.output || result.error || 'No data available';
+            } catch (error) {
+                panel.classList.remove('loading');
+                panel.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        async function executeCommandInPanel(panelNumber) {
+            const container = openPanels[panelNumber];
+            if (!container) return;
+
+            const cmdInput = document.getElementById(`cmd-${panelNumber}`);
+            const panelId = `panel-${panelNumber}`;
+            const panel = document.getElementById(panelId);
+
+            if (!cmdInput || !panel) return;
+
+            const command = cmdInput.value.trim();
+            if (!command) {
+                alert('Please enter a command');
+                return;
+            }
+
+            try {
+                panel.classList.add('loading');
+                panel.textContent = `Executing: ${command}\n\nLoading...`;
+
+                const result = await apiCall(`/containers/${container}/exec`, 'POST', {
+                    command: command
+                });
+
+                panel.classList.remove('loading');
+                panel.textContent = result.output || result.error || 'Command executed with no output';
+                cmdInput.value = '';
+                
+                // Scroll to bottom
+                panel.scrollTop = panel.scrollHeight;
+            } catch (error) {
+                panel.classList.remove('loading');
+                panel.textContent = `Error executing command: ${error.message}`;
+            }
+        }
+
+        // Switch Main Tabs
+        function switchMainTab(tabName) {
+            // Hide all main tabs
+            document.querySelectorAll('.main-tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.main-tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected main tab
+            const tabElement = document.getElementById(tabName);
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+            
+            // Find and activate the clicked button
+            const allButtons = document.querySelectorAll('.main-tab-btn');
+            allButtons.forEach(btn => {
+                if (btn.textContent.includes(tabName === 'container-mgmt' ? 'Container Management' :
+                    tabName === 'container-panel' ? 'Container Panel' :
+                    tabName === 'webpa-query' ? 'WebPA' :
+                    tabName === 'container-logs' ? 'Container Logs' :
+                    tabName === 'api-endpoints' ? 'API Endpoints' : '')) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Load container selects if switching to container-panel
+            if (tabName === 'container-panel') {
+                setTimeout(() => {
+                    populateContainerSelects();
+                }, 100);
+            }
+        }
+
+        // Switch Tabs
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Show Alert
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            if (!alert) {
+                console.warn(`Alert element not found: ${elementId}. Message: ${message}`);
+                return;
+            }
+            alert.innerHTML = message;
+            alert.className = `alert show alert-${type}`;
+        }
+
+        // Load on page load
+        window.addEventListener('load', () => {
+            initializeApiUrl();  // Auto-detect API URL first
+            setTimeout(testConnection, 500);  // Then test connection
+        });
+
+        // Auto-refresh every 30 seconds
+        setInterval(listContainers, 30000);
+    </script>
+</body>
+</html>

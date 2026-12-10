@@ -1,0 +1,241 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║                 vCPE-APP INSTALLER QUICK START GUIDE                      ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+📦 YOU HAVE: install.sh - Universal installer for ANY Linux system
+════════════════════════════════════════════════════════════════════════════════
+
+
+WHAT IT DOES
+════════════════════════════════════════════════════════════════════════════════
+
+When you run: sudo bash install.sh
+
+✓ Detects your Linux distribution (Ubuntu, Debian, Raspberry Pi, CentOS, etc.)
+✓ Detects package manager (apt, yum, apk)
+✓ Installs system dependencies (Python, build tools, etc.)
+✓ Creates Python virtual environment
+✓ Installs Python packages from requirements.txt
+✓ Generates systemd service with YOUR paths (not hardcoded!)
+✓ Enables service for auto-start on boot
+✓ Starts service immediately
+✓ Verifies everything works
+
+All in ONE COMMAND. No manual configuration!
+
+
+QUICK START - 3 STEPS
+════════════════════════════════════════════════════════════════════════════════
+
+Step 1: Navigate to vCPE-APP
+  $ cd /home/jool/vCPE-APP
+
+Step 2: Run the installer
+  $ sudo bash install.sh
+
+Step 3: Wait for completion
+  Installer automatically:
+    [Installs packages]
+    [Creates virtual environment]
+    [Installs Python dependencies]
+    [Generates systemd service]
+    [Starts service]
+    [Verifies it works]
+
+Result:
+  ✓ Service running
+  ✓ Access at http://localhost:5000
+  ✓ Auto-starts on boot
+
+
+DEPLOY TO ANOTHER SYSTEM
+════════════════════════════════════════════════════════════════════════════════
+
+Example: Deploy to Raspberry Pi
+
+Step 1: Copy folder to Pi
+  $ scp -r /home/jool/vCPE-APP pi@192.168.1.100:/home/pi/
+
+Step 2: SSH into Pi
+  $ ssh pi@192.168.1.100
+
+Step 3: Install
+  $ cd /home/pi/vCPE-APP
+  $ sudo bash install.sh
+
+That's it!
+
+Result:
+  ✓ App running at /home/pi/vCPE-APP
+  ✓ Service auto-starts on boot
+  ✓ Zero configuration needed!
+
+
+VERIFY INSTALLATION
+════════════════════════════════════════════════════════════════════════════════
+
+Check service status:
+  $ sudo systemctl status vcpe-flask
+
+View logs:
+  $ sudo journalctl -u vcpe-flask -f
+
+Test API (health check):
+  $ curl -u admin:password http://localhost:5000/health
+
+Test API (get firmware):
+  $ curl -u admin:password http://localhost:5000/firmware
+
+Access web interface:
+  http://localhost:5000
+  Username: admin
+  Password: password
+
+
+FILES INCLUDED
+════════════════════════════════════════════════════════════════════════════════
+
+In this folder:
+
+install.sh                  - Universal installer (THIS IS THE KEY FILE!)
+requirements.txt            - Python dependencies
+start-app.sh               - Manual startup script
+install-service.sh         - Manual service installer (older version)
+rdkb_flask_app.py          - Main Flask application
+... and other files
+
+
+WHAT GETS INSTALLED
+════════════════════════════════════════════════════════════════════════════════
+
+System level:
+  ✓ Python 3 and pip
+  ✓ Build tools (gcc, etc.)
+  ✓ Development headers
+  ✓ Git, curl, utilities
+
+Python level (in ./venv/):
+  ✓ Flask (web framework)
+  ✓ requests (HTTP library)
+  ✓ paramiko (SSH support)
+  ✓ Other dependencies
+
+Service level:
+  ✓ /etc/systemd/system/vcpe-flask.service
+  ✓ Configured for auto-start on boot
+  ✓ Configured with YOUR paths (detected, not hardcoded!)
+
+
+PORTABLE - KEY FEATURE
+════════════════════════════════════════════════════════════════════════════════
+
+The installer is COMPLETELY PORTABLE:
+
+✓ Works at /home/jool/vCPE-APP
+✓ Works at /home/pi/vCPE-APP
+✓ Works at /root/vCPE-APP
+✓ Works at /opt/vCPE-APP
+✓ Works at ANY location!
+
+How?
+  - Installer detects where it's located
+  - Uses that location for paths
+  - Generates service file with THOSE paths
+  - Not hardcoded with /home/jool!
+
+
+TROUBLESHOOTING
+════════════════════════════════════════════════════════════════════════════════
+
+"Service won't start"
+  $ sudo journalctl -u vcpe-flask -f
+  Check the error messages
+
+"Python packages not installed"
+  $ cd /home/jool/vCPE-APP
+  $ ./venv/bin/pip install -r requirements.txt
+
+"Can't connect to API"
+  $ sudo systemctl restart vcpe-flask
+  $ sleep 3
+  $ curl -u admin:password http://localhost:5000/health
+
+"Need to move to new location"
+  $ sudo systemctl stop vcpe-flask
+  $ cp -r /home/jool/vCPE-APP /new/location/vCPE-APP
+  $ cd /new/location/vCPE-APP
+  $ sudo bash install.sh
+  Installer auto-detects new path!
+
+
+MANUAL ALTERNATIVES
+════════════════════════════════════════════════════════════════════════════════
+
+If you prefer manual setup:
+
+1. Create virtual environment:
+   $ python3 -m venv venv
+
+2. Activate it:
+   $ source venv/bin/activate
+
+3. Install dependencies:
+   $ pip install -r requirements.txt
+
+4. Run app manually:
+   $ bash start-app.sh
+
+BUT: We recommend using install.sh instead (handles everything!)
+
+
+KEY COMMANDS
+════════════════════════════════════════════════════════════════════════════════
+
+Install (do this first):
+  $ sudo bash install.sh
+
+Check status:
+  $ sudo systemctl status vcpe-flask
+
+View logs (follow):
+  $ sudo journalctl -u vcpe-flask -f
+
+Restart service:
+  $ sudo systemctl restart vcpe-flask
+
+Stop service:
+  $ sudo systemctl stop vcpe-flask
+
+Start service:
+  $ sudo systemctl start vcpe-flask
+
+Enable auto-start (should be done by installer):
+  $ sudo systemctl enable vcpe-flask
+
+
+NEXT STEPS
+════════════════════════════════════════════════════════════════════════════════
+
+1. Run the installer:
+   cd /home/jool/vCPE-APP
+   sudo bash install.sh
+
+2. Wait for completion (takes 2-5 minutes)
+
+3. Access the app:
+   http://localhost:5000
+
+4. When ready, deploy to other systems:
+   cp -r vCPE-APP /new/location/
+   cd /new/location/vCPE-APP
+   sudo bash install.sh
+
+That's it! 🎉
+
+
+════════════════════════════════════════════════════════════════════════════════
+                      install.sh IS ALL YOU NEED!
+════════════════════════════════════════════════════════════════════════════════

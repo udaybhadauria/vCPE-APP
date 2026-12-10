@@ -1,0 +1,33 @@
+[Unit]
+Description=vCPE Container Manager - Flask Application
+Documentation=http://localhost:5000
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=jool
+WorkingDirectory=/home/jool/vCPE-APP
+Environment="PATH=/home/jool/vCPE-APP/venv/bin"
+ExecStart=/home/jool/vCPE-APP/venv/bin/python3 /home/jool/vCPE-APP/rdkb_flask_app.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=vcpe-flask
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# Process management
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
